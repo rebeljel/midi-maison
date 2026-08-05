@@ -160,11 +160,8 @@ export default function App() {
 
       {/* --- FOOTER --- */}
       <footer className="w-full py-8 border-t border-[#5881C8]/10 text-center bg-white/50 text-xs text-[#5881C8]/70 tracking-widest uppercase">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-center">
           <p>© {new Date().getFullYear()} Midi Maison. All rights reserved.</p>
-          <p className="font-serif italic capitalize text-sm text-[#5881C8]/90">
-            High-End Films for Independent Businesses
-          </p>
         </div>
       </footer>
 
