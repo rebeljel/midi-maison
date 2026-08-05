@@ -1,0 +1,6 @@
+{
+  "name": "Midi Maison",
+  "description": "Boutique advertising agency making high-end films for independent businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
