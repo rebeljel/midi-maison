@@ -21,23 +21,29 @@ export default function App() {
     <div className="min-h-screen bg-[#FAF9F6] text-[#2C3E5E] font-sans antialiased flex flex-col justify-between selection:bg-[#5881C8]/20 selection:text-[#2C3E5E]">
       
       {/* --- TOP BRAND HEADER --- */}
-      <header className="w-full py-6 sm:py-8 px-6 bg-white/80 backdrop-blur-md border-b border-[#5881C8]/10 sticky top-0 z-40 transition-all">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <a href="#" className="flex items-center gap-3 group focus:outline-none" aria-label="Midi Maison Home">
+      <header className="w-full py-5 sm:py-6 px-6 bg-white/80 backdrop-blur-md border-b border-[#5881C8]/10 sticky top-0 z-40 transition-all">
+        <div className="max-w-7xl mx-auto grid grid-cols-3 items-center">
+          {/* Left spacer for symmetry */}
+          <div className="flex items-center justify-start"></div>
+
+          {/* Centered Header Logo */}
+          <a href="#" className="flex items-center justify-center group focus:outline-none" aria-label="Midi Maison Home">
             <MidiMaisonLogo size="sm" color="#5881C8" />
           </a>
 
-          {/* Muted Instagram Icon in Header */}
-          <a
-            href={instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-[#5881C8]/50 hover:text-[#5881C8] transition-colors rounded-full hover:bg-[#5881C8]/10 flex items-center justify-center"
-            aria-label="Midi Maison Instagram"
-            title="Midi Maison Instagram"
-          >
-            <Instagram className="w-5 h-5 stroke-[1.5]" />
-          </a>
+          {/* Muted Instagram Icon in Header (Right side) */}
+          <div className="flex items-center justify-end">
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 text-[#5881C8]/50 hover:text-[#5881C8] transition-colors rounded-full hover:bg-[#5881C8]/10 flex items-center justify-center"
+              aria-label="Midi Maison Instagram"
+              title="Midi Maison Instagram"
+            >
+              <Instagram className="w-5 h-5 stroke-[1.5]" />
+            </a>
+          </div>
         </div>
       </header>
 
@@ -57,9 +63,9 @@ export default function App() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="mb-10 sm:mb-12"
+            className="mb-10 sm:mb-12 flex justify-center"
           >
-            <MidiMaisonLogo size="lg" color="#5881C8" />
+            <MidiMaisonLogo size="xl" color="#5881C8" />
           </motion.div>
 
           {/* Subtle Decorative Line */}
