@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface LogoProps {
   className?: string;
@@ -13,7 +13,47 @@ export const MidiMaisonLogo: React.FC<LogoProps> = ({
   showText = true,
   color = '#5881C8',
 }) => {
-  // Scale factor mapping
+  const [imgSrc, setImgSrc] = useState<string>('/Logo.png');
+  const [errorCount, setErrorCount] = useState<number>(0);
+
+  const handleImageError = () => {
+    if (errorCount === 0) {
+      setImgSrc('/assets/Logo.png');
+      setErrorCount(1);
+    } else if (errorCount === 1) {
+      setImgSrc('./Logo.png');
+      setErrorCount(2);
+    } else if (errorCount === 2) {
+      setImgSrc('/src/assets/Logo.png');
+      setErrorCount(3);
+    } else {
+      setErrorCount(4); // Fallback to SVG
+    }
+  };
+
+  // Scale factor mapping for PNG image
+  const imgWidths = {
+    sm: 'w-28 sm:w-36',
+    md: 'w-48 sm:w-60',
+    lg: 'w-64 sm:w-80 md:w-[360px]',
+    xl: 'w-80 sm:w-96 md:w-[460px]',
+  }[size];
+
+  // If PNG image is loading/loaded (before exhausting fallbacks)
+  if (errorCount < 4) {
+    return (
+      <div className={`flex flex-col items-center justify-center select-none ${className}`}>
+        <img
+          src={imgSrc}
+          alt="Midi Maison"
+          onError={handleImageError}
+          className={`${imgWidths} h-auto object-contain transition-all duration-300 drop-shadow-sm`}
+        />
+      </div>
+    );
+  }
+
+  // Scale factor mapping for SVG
   const dimensions = {
     sm: { width: 140, height: 110, emblemScale: 0.7 },
     md: { width: 220, height: 170, emblemScale: 1.0 },

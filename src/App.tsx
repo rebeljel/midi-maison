@@ -7,8 +7,8 @@ import { HeroVideo } from './components/HeroVideo';
 export default function App() {
   const [copied, setCopied] = useState(false);
 
-  const email = "contact@midimaison.com";
-  const instagramUrl = "https://instagram.com/midimaison";
+  const email = "contact@midi-maison.com";
+  const instagramUrl = "https://www.instagram.com/midi.maison";
 
   const handleCopyEmail = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -27,12 +27,16 @@ export default function App() {
             <MidiMaisonLogo size="sm" color="#5881C8" />
           </a>
 
-          {/* Quick Contact Link */}
+          {/* Muted Instagram Icon in Header */}
           <a
-            href={`mailto:${email}`}
-            className="text-xs sm:text-sm font-medium tracking-wider text-[#5881C8] hover:text-[#3B5A96] transition-colors border-b border-[#5881C8]/30 hover:border-[#5881C8] pb-0.5"
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-2 text-[#5881C8]/50 hover:text-[#5881C8] transition-colors rounded-full hover:bg-[#5881C8]/10 flex items-center justify-center"
+            aria-label="Midi Maison Instagram"
+            title="Midi Maison Instagram"
           >
-            {email}
+            <Instagram className="w-5 h-5 stroke-[1.5]" />
           </a>
         </div>
       </header>
@@ -148,7 +152,7 @@ export default function App() {
                 <Instagram className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
               </div>
               <span className="text-xs tracking-widest text-[#5881C8]/80 group-hover:text-[#5881C8] uppercase font-medium flex items-center gap-1">
-                @midimaison
+                @midi.maison
                 <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
               </span>
             </a>

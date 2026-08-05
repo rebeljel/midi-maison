@@ -1,19 +1,15 @@
 import React, { useState, useRef } from 'react';
-import { Play, Pause, Volume2, VolumeX, Maximize, Settings, Film, Upload } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize } from 'lucide-react';
 
 interface HeroVideoProps {
   customVideoUrl?: string;
 }
 
 export const HeroVideo: React.FC<HeroVideoProps> = ({ customVideoUrl }) => {
-  // High quality cinematic stock placeholder video (luxury aesthetic)
-  const defaultVideo = 'https://assets.mixkit.co/videos/preview/mixkit-fashion-model-in-a-photoshoot-42880-large.mp4';
-  
-  const [videoSrc, setVideoSrc] = useState<string>(customVideoUrl || defaultVideo);
+  const primaryVideo = 'https://midimaisonvideo.vercel.app/Midi_Maison01.mp4';
+  const [videoSrc] = useState<string>(customVideoUrl || primaryVideo);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(true);
-  const [showSettings, setShowSettings] = useState<boolean>(false);
-  const [tempUrlInput, setTempUrlInput] = useState<string>('');
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const togglePlay = () => {
@@ -42,15 +38,6 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ customVideoUrl }) => {
     }
   };
 
-  const handleApplyCustomUrl = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (tempUrlInput.trim()) {
-      setVideoSrc(tempUrlInput.trim());
-      setShowSettings(false);
-      setIsPlaying(true);
-    }
-  };
-
   return (
     <section className="relative w-full overflow-hidden bg-slate-950 group select-none">
       {/* Screen Wide Video Container (16:9 to ~85vh scale) */}
@@ -69,22 +56,6 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ customVideoUrl }) => {
 
         {/* Subtle Luxury Film Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
-
-        {/* Placeholder Film Label Overlay */}
-        <div className="absolute top-6 left-6 sm:top-8 sm:left-10 z-10 flex items-center gap-2.5 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15 text-white/90 text-xs font-mono tracking-widest uppercase">
-          <Film className="w-3.5 h-3.5 text-[#88A8E8] animate-pulse" />
-          <span>HERO FILM PLACEHOLDER</span>
-        </div>
-
-        {/* Quick Settings Button (For client to test video swapping) */}
-        <button
-          onClick={() => setShowSettings(!showSettings)}
-          className="absolute top-6 right-6 sm:top-8 sm:right-10 z-10 flex items-center gap-2 bg-black/40 hover:bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15 text-white/90 hover:text-white text-xs font-mono tracking-wider transition-all duration-200 cursor-pointer"
-          title="Configure Video Source"
-        >
-          <Settings className="w-3.5 h-3.5 text-[#88A8E8]" />
-          <span className="hidden sm:inline">Replace Video</span>
-        </button>
 
         {/* Center Play Overlay when Paused */}
         {!isPlaying && (
@@ -126,56 +97,6 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ customVideoUrl }) => {
           </button>
         </div>
       </div>
-
-      {/* Replace Video URL Modal / Drawer */}
-      {showSettings && (
-        <div className="absolute inset-0 z-30 bg-slate-950/90 backdrop-blur-lg flex items-center justify-center p-6 transition-all duration-300">
-          <div className="max-w-lg w-full bg-slate-900 border border-slate-700/80 rounded-2xl p-6 shadow-2xl text-slate-100">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-serif text-lg tracking-wide text-[#88A8E8] flex items-center gap-2">
-                <Upload className="w-4 h-4" />
-                Set Hero Video Source
-              </h3>
-              <button
-                onClick={() => setShowSettings(false)}
-                className="text-slate-400 hover:text-white text-sm cursor-pointer"
-              >
-                ✕ Close
-              </button>
-            </div>
-            <p className="text-xs text-slate-300 mb-4 leading-relaxed">
-              You mentioned you will add your video later! Paste any direct MP4 link or video URL below to preview it instantly on the site.
-            </p>
-            <form onSubmit={handleApplyCustomUrl} className="space-y-3">
-              <input
-                type="url"
-                placeholder="https://your-domain.com/your-film.mp4"
-                value={tempUrlInput}
-                onChange={(e) => setTempUrlInput(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#5881C8]"
-              />
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setVideoSrc(defaultVideo);
-                    setShowSettings(false);
-                  }}
-                  className="px-3.5 py-2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
-                >
-                  Reset Default
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#5881C8] hover:bg-[#4A71B4] text-white rounded-lg text-xs font-medium cursor-pointer transition-colors"
-                >
-                  Apply Video
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </section>
   );
 };
