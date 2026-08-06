@@ -13,20 +13,8 @@ export const MidiMaisonLogo: React.FC<LogoProps> = ({
   showText = true,
   color = '#5881C8',
 }) => {
-  const [imgSrc, setImgSrc] = useState<string>('https://logo-omega-three.vercel.app/Logo.png');
-  const [errorCount, setErrorCount] = useState<number>(0);
-
-  const handleImageError = () => {
-    if (errorCount === 0) {
-      setImgSrc('/Logo.png');
-      setErrorCount(1);
-    } else if (errorCount === 1) {
-      setImgSrc('/assets/Logo.png');
-      setErrorCount(2);
-    } else {
-      setErrorCount(3); // Fallback to SVG
-    }
-  };
+  const logoUrl = 'https://logo-omega-three.vercel.app/Logo.png';
+  const [useFallbackSvg, setUseFallbackSvg] = useState(false);
 
   // Scale factor mapping for PNG image
   const imgWidths = {
@@ -36,14 +24,13 @@ export const MidiMaisonLogo: React.FC<LogoProps> = ({
     xl: 'w-80 sm:w-[460px] md:w-[540px]',
   }[size];
 
-  // If PNG image is loading/loaded (before exhausting fallbacks)
-  if (errorCount < 3) {
+  if (!useFallbackSvg) {
     return (
       <div className={`flex flex-col items-center justify-center select-none ${className}`}>
         <img
-          src={imgSrc}
+          src={logoUrl}
           alt="Midi Maison"
-          onError={handleImageError}
+          onError={() => setUseFallbackSvg(true)}
           referrerPolicy="no-referrer"
           className={`${imgWidths} h-auto object-contain transition-all duration-300 drop-shadow-sm`}
         />

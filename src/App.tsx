@@ -18,17 +18,17 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#2C3E5E] font-sans antialiased flex flex-col justify-between selection:bg-[#5881C8]/20 selection:text-[#2C3E5E]">
+    <div className="min-h-screen bg-white text-[#2C3E5E] font-sans antialiased flex flex-col justify-between selection:bg-[#5881C8]/20 selection:text-[#2C3E5E]">
       
       {/* --- TOP BRAND HEADER --- */}
-      <header className="w-full py-5 sm:py-6 px-6 bg-white/80 backdrop-blur-md border-b border-[#5881C8]/10 sticky top-0 z-40 transition-all">
+      <header className="w-full py-5 sm:py-6 px-6 bg-white/95 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40 transition-all">
         <div className="max-w-7xl mx-auto grid grid-cols-3 items-center">
           {/* Left spacer for symmetry */}
           <div className="flex items-center justify-start"></div>
 
           {/* Centered Header Logo */}
           <a href="#" className="flex items-center justify-center group focus:outline-none" aria-label="Midi Maison Home">
-            <MidiMaisonLogo size="sm" color="#5881C8" />
+            <MidiMaisonLogo size="sm" color="#38578E" />
           </a>
 
           {/* Muted Instagram Icon in Header (Right side) */}
@@ -37,7 +37,7 @@ export default function App() {
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 text-[#5881C8]/50 hover:text-[#5881C8] transition-colors rounded-full hover:bg-[#5881C8]/10 flex items-center justify-center"
+              className="p-2 text-slate-400 hover:text-[#38578E] transition-colors rounded-full hover:bg-slate-50 flex items-center justify-center"
               aria-label="Midi Maison Instagram"
               title="Midi Maison Instagram"
             >
@@ -56,16 +56,16 @@ export default function App() {
         </section>
 
         {/* 2. LOGO & ESSENCE SECTION */}
-        <section className="w-full max-w-4xl mx-auto px-6 pt-16 sm:pt-20 pb-16 text-center flex flex-col items-center">
+        <section className="w-full max-w-4xl mx-auto px-6 py-16 sm:py-24 text-center flex flex-col items-center">
           
-          {/* Main Midi Maison Logo in Full Glory */}
+          {/* Main Midi Maison Logo in Full Elegance */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="mb-10 sm:mb-12 flex justify-center"
           >
-            <MidiMaisonLogo size="xl" color="#5881C8" />
+            <MidiMaisonLogo size="xl" color="#38578E" />
           </motion.div>
 
           {/* Subtle Decorative Line */}
@@ -73,25 +73,25 @@ export default function App() {
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="w-16 h-[1.5px] bg-[#5881C8]/30 mb-10 sm:mb-12"
+            className="w-16 h-[1.5px] bg-[#38578E]/30 mb-10 sm:mb-12"
           />
 
-          {/* EXACT REQUESTED TEXT BLOCK */}
+          {/* EXACT REQUESTED TEXT BLOCK WITH ELEGANT SERIF TYPOGRAPHY */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             className="space-y-6 sm:space-y-8 max-w-2xl sm:max-w-3xl text-center px-2"
           >
-            <p className="font-serif text-xl sm:text-2xl md:text-3xl leading-relaxed text-[#233554] font-normal tracking-tight">
+            <p className="font-cormorant text-2xl sm:text-3xl md:text-4xl leading-snug sm:leading-relaxed text-[#1E293B] font-medium tracking-tight">
               We&apos;re Midi Maison, a boutique advertising agency making high-end films for independent businesses.
             </p>
 
-            <p className="text-base sm:text-lg md:text-xl leading-relaxed text-[#4A5D7C] font-light">
+            <p className="font-cormorant text-lg sm:text-xl md:text-2xl leading-relaxed text-[#475569] font-normal">
               We turn your photographs into captivating adverts, made with the same care and imagination a luxury brand gives its own. All without the shoot, the crew, or the expense.
             </p>
 
-            <p className="text-base sm:text-lg md:text-xl leading-relaxed text-[#4A5D7C] font-light">
+            <p className="font-cormorant text-lg sm:text-xl md:text-2xl leading-relaxed text-[#475569] font-normal">
               Our team has thirty years between us in the creative industries, and we started Midi Maison to bring accomplished, converting videos to small businesses like your own.
             </p>
           </motion.div>
@@ -103,23 +103,23 @@ export default function App() {
             transition={{ duration: 0.8, delay: 0.5 }}
             className="mt-14 sm:mt-16 flex flex-col items-center gap-3"
           >
-            <span className="text-xs uppercase tracking-[0.2em] text-[#5881C8]/70 font-semibold">
+            <span className="font-cinzel text-xs uppercase tracking-[0.25em] text-[#38578E]/70 font-semibold">
               Get In Touch
             </span>
 
             <div className="relative group inline-flex items-center gap-2">
               <a
                 href={`mailto:${email}`}
-                className="font-serif text-xl sm:text-2xl md:text-3xl text-[#5881C8] hover:text-[#3B5B96] transition-all duration-300 border-b-2 border-[#5881C8]/20 hover:border-[#5881C8] pb-1 flex items-center gap-2.5 font-medium"
+                className="font-cormorant text-2xl sm:text-3xl md:text-4xl text-[#38578E] hover:text-[#2A4473] transition-all duration-300 border-b border-[#38578E]/30 hover:border-[#38578E] pb-1 flex items-center gap-2.5 font-medium"
               >
-                <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-[#5881C8] shrink-0" />
+                <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-[#38578E] shrink-0" />
                 <span>{email}</span>
               </a>
 
               {/* Copy Email Button */}
               <button
                 onClick={handleCopyEmail}
-                className="p-2 text-[#5881C8]/60 hover:text-[#5881C8] transition-colors rounded-full hover:bg-[#5881C8]/10 cursor-pointer"
+                className="p-2 text-[#38578E]/60 hover:text-[#38578E] transition-colors rounded-full hover:bg-[#38578E]/10 cursor-pointer"
                 title="Copy email address"
                 aria-label="Copy email address"
               >
@@ -133,7 +133,7 @@ export default function App() {
                 initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="text-xs text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 font-medium"
+                className="text-xs text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200/60 font-medium"
               >
                 Email copied to clipboard!
               </motion.span>
@@ -154,10 +154,10 @@ export default function App() {
               className="group flex flex-col items-center gap-2.5 p-3 rounded-2xl transition-all duration-300 hover:scale-105"
               aria-label="Midi Maison Instagram"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-[#5881C8]/20 group-hover:border-[#5881C8] shadow-sm group-hover:shadow-md flex items-center justify-center text-[#5881C8] group-hover:bg-[#5881C8] group-hover:text-white transition-all duration-300">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-slate-200 group-hover:border-[#38578E] shadow-xs group-hover:shadow-md flex items-center justify-center text-[#38578E] group-hover:bg-[#38578E] group-hover:text-white transition-all duration-300">
                 <Instagram className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.75]" />
               </div>
-              <span className="text-xs tracking-widest text-[#5881C8]/80 group-hover:text-[#5881C8] uppercase font-medium flex items-center gap-1">
+              <span className="font-cinzel text-xs tracking-widest text-[#38578E]/80 group-hover:text-[#38578E] uppercase font-semibold flex items-center gap-1">
                 @midi.maison
                 <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
               </span>
@@ -169,7 +169,7 @@ export default function App() {
       </main>
 
       {/* --- FOOTER --- */}
-      <footer className="w-full py-8 border-t border-[#5881C8]/10 text-center bg-white/50 text-xs text-[#5881C8]/70 tracking-widest uppercase">
+      <footer className="w-full py-8 border-t border-slate-100 text-center bg-white font-cinzel text-xs text-slate-400 tracking-[0.2em] uppercase">
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-center">
           <p>© {new Date().getFullYear()} Midi Maison. All rights reserved.</p>
         </div>
@@ -178,3 +178,4 @@ export default function App() {
     </div>
   );
 }
+
