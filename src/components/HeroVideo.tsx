@@ -39,9 +39,9 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ customVideoUrl }) => {
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-slate-950 group select-none">
-      {/* Screen Wide Video Container (16:9 to ~85vh scale) */}
-      <div className="relative w-full aspect-video max-h-[85vh] min-h-[380px] sm:min-h-[500px] flex items-center justify-center bg-black">
+    <section className="relative w-full max-w-6xl sm:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 select-none">
+      {/* Framed Video Container with Margins & Rounded Corners */}
+      <div className="relative w-full aspect-video max-h-[80vh] min-h-[350px] sm:min-h-[480px] flex items-center justify-center bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 group">
         <video
           ref={videoRef}
           src={videoSrc}
