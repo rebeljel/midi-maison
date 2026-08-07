@@ -21,18 +21,18 @@ export default function App() {
     <div className="min-h-screen bg-[#fffefb] text-[#2C3E5E] font-sans antialiased flex flex-col justify-between selection:bg-[#38578E]/20 selection:text-[#2C3E5E]">
       
       {/* --- TOP BRAND HEADER --- */}
-      <header className="w-full py-5 sm:py-6 px-6 bg-[#fffefb]/90 backdrop-blur-md border-b border-[#38578E]/10 sticky top-0 z-40 transition-all">
-        <div className="max-w-7xl mx-auto grid grid-cols-3 items-center">
+      <header className="w-full py-0.5 sm:py-6 px-3 sm:px-6 bg-[#fffefb]/90 backdrop-blur-md border-b border-[#38578E]/10 sticky top-0 z-40 transition-all">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           {/* Left spacer for symmetry */}
-          <div className="flex items-center justify-start"></div>
+          <div className="w-8 sm:w-10 shrink-0"></div>
 
           {/* Centered Header Logo */}
-          <a href="#" className="flex items-center justify-center group focus:outline-none" aria-label="Midi Maison Home">
+          <a href="#" className="flex items-center justify-center group focus:outline-none py-0" aria-label="Midi Maison Home">
             <MidiMaisonLogo size="sm" color="#38578E" />
           </a>
 
           {/* Muted Instagram Icon in Header (Right side) */}
-          <div className="flex items-center justify-end">
+          <div className="w-8 sm:w-10 flex items-center justify-end shrink-0">
             <a
               href={instagramUrl}
               target="_blank"
@@ -58,22 +58,22 @@ export default function App() {
         {/* 2. LOGO & ESSENCE SECTION */}
         <section className="w-full max-w-4xl mx-auto px-6 py-16 sm:py-24 text-center flex flex-col items-center">
           
-          {/* Main Midi Maison Logo in Full Elegance */}
+          {/* Main Midi Maison Logo in Full Elegance (Hidden on mobile, visible on sm screen and up) */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="mb-10 sm:mb-12 flex justify-center"
+            className="mb-10 sm:mb-12 justify-center hidden sm:flex"
           >
             <MidiMaisonLogo size="xl" color="#38578E" />
           </motion.div>
 
-          {/* Subtle Decorative Line */}
+          {/* Subtle Decorative Line (Hidden on mobile, visible on sm screen and up) */}
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="w-16 h-[1.5px] bg-[#38578E]/30 mb-10 sm:mb-12"
+            className="w-16 h-[1.5px] bg-[#38578E]/30 mb-10 sm:mb-12 hidden sm:block"
           />
 
           {/* EXACT REQUESTED TEXT BLOCK WITH ELEGANT SERIF TYPOGRAPHY */}

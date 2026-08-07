@@ -18,9 +18,9 @@ export const MidiMaisonLogo: React.FC<LogoProps> = ({
 
   // Scale factor mapping for PNG image
   const imgWidths = {
-    sm: 'w-32 sm:w-44',
-    md: 'w-48 sm:w-60',
-    lg: 'w-72 sm:w-96 md:w-[420px]',
+    sm: 'w-64 sm:w-40',
+    md: 'w-72 sm:w-60',
+    lg: 'w-80 sm:w-96 md:w-[420px]',
     xl: 'w-80 sm:w-[460px] md:w-[540px]',
   }[size];
 
@@ -40,8 +40,8 @@ export const MidiMaisonLogo: React.FC<LogoProps> = ({
 
   // Scale factor mapping for SVG
   const dimensions = {
-    sm: { width: 140, height: 110, emblemScale: 0.7 },
-    md: { width: 220, height: 170, emblemScale: 1.0 },
+    sm: { width: 240, height: 180, emblemScale: 1.0 },
+    md: { width: 280, height: 210, emblemScale: 1.2 },
     lg: { width: 320, height: 240, emblemScale: 1.4 },
     xl: { width: 440, height: 320, emblemScale: 1.9 },
   }[size];

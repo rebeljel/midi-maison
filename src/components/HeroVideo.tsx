@@ -39,17 +39,26 @@ export const HeroVideo: React.FC<HeroVideoProps> = ({ customVideoUrl }) => {
   };
 
   return (
-    <section className="relative w-full max-w-6xl sm:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 select-none">
-      {/* Framed Video Container with Margins & Rounded Corners */}
-      <div className="relative w-full aspect-video max-h-[80vh] min-h-[350px] sm:min-h-[480px] flex items-center justify-center bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 group">
+    <section className="relative w-full max-w-6xl sm:max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 pt-0 sm:pt-6 select-none">
+      {/* Screen-wide video on mobile, framed on desktop */}
+      <div className="relative w-full aspect-video sm:min-h-[480px] flex items-center justify-center bg-slate-950 rounded-none sm:rounded-3xl border-x-0 sm:border-x border-slate-200/80 overflow-hidden shadow-2xl group">
         <video
           ref={videoRef}
-          src={videoSrc}
+          src={`${videoSrc}#t=1`}
           autoPlay
           loop
           muted={isMuted}
           playsInline
           className="w-full h-full object-cover"
+          onLoadedMetadata={(e) => {
+            if (e.currentTarget.currentTime < 1) {
+              e.currentTarget.currentTime = 1;
+            }
+          }}
+          onEnded={(e) => {
+            e.currentTarget.currentTime = 1;
+            e.currentTarget.play();
+          }}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
         />
