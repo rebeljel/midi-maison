@@ -56,11 +56,9 @@ const FILMS: FilmItem[] = [
 ];
 
 export const HeroVideo: React.FC = () => {
-  const [activeFilm, setActiveFilm] = useState<FilmItem>(FILMS[0]);
-  const [playSession, setPlaySession] = useState<number>(0);
+  const [activeFilmId, setActiveFilmId] = useState<string>(FILMS[0].id);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(true);
-  const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [isTheaterMode, setIsTheaterMode] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
@@ -69,9 +67,17 @@ export const HeroVideo: React.FC = () => {
 
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const playerRef = useRef<Player | null>(null);
-  const wantAudioRef = useRef<boolean>(false);
+  const iframeRefs = useRef<Record<string, HTMLIFrameElement | null>>({});
+  const playersRef = useRef<Record<string, Player>>({});
+  const readyPromisesRef = useRef<Record<string, Promise<void>>>({});
+  const activeFilmIdRef = useRef<string>(FILMS[0].id);
+  const selectionSeqRef = useRef<number>(0);
+
+  const activeFilm = FILMS.find((f) => f.id === activeFilmId) ?? FILMS[0];
+
+  useEffect(() => {
+    activeFilmIdRef.current = activeFilmId;
+  }, [activeFilmId]);
 
   useEffect(() => {
     const handleFsChange = () => {
@@ -92,110 +98,96 @@ export const HeroVideo: React.FC = () => {
   }, [isTheaterMode]);
 
   useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
+    let unmounted = false;
+    const cleanups: Array<() => void> = [];
 
-    let cancelled = false;
-    const player = new Player(iframe);
-    playerRef.current = player;
+    FILMS.forEach((film, index) => {
+      const iframe = iframeRefs.current[film.id];
+      if (!iframe) return;
 
-    const veilSafetyTimer = window.setTimeout(() => {
-      if (!cancelled) setIsTransitioning(false);
-    }, 1600);
+      const player = new Player(iframe);
+      playersRef.current[film.id] = player;
 
-    const onPlay = () => {
-      if (cancelled) return;
-      setIsPlaying(true);
-      setIsTransitioning(false);
-    };
+      const onPlay = () => {
+        if (unmounted || activeFilmIdRef.current !== film.id) return;
+        setIsPlaying(true);
+      };
 
-    const onPause = () => {
-      if (cancelled) return;
-      setIsPlaying(false);
-    };
+      const onPause = () => {
+        if (unmounted || activeFilmIdRef.current !== film.id) return;
+        setIsPlaying(false);
+      };
 
-    const onTimeUpdate = (data: { seconds: number; duration: number }) => {
-      if (cancelled) return;
-      setCurrentTime(data.seconds);
-      if (data.duration > 0) {
-        setDuration(data.duration);
-      }
-    };
-
-    const onVolumeChange = (data: { muted?: boolean; volume: number }) => {
-      if (cancelled) return;
-      if (typeof data.muted === 'boolean') {
-        setIsMuted(data.muted || data.volume === 0);
-      } else {
-        setIsMuted(data.volume === 0);
-      }
-    };
-
-    player.on('play', onPlay);
-    player.on('pause', onPause);
-    player.on('timeupdate', onTimeUpdate);
-    player.on('volumechange', onVolumeChange);
-
-    player
-      .ready()
-      .then(async () => {
-        if (cancelled) return;
-
-        try {
-          const d = await player.getDuration();
-          if (!cancelled && d > 0) setDuration(d);
-        } catch {
-          // Ignore duration query failure
+      const onTimeUpdate = (data: { seconds: number; duration: number }) => {
+        if (unmounted || activeFilmIdRef.current !== film.id) return;
+        setCurrentTime(data.seconds);
+        if (data.duration > 0) {
+          setDuration(data.duration);
         }
+      };
 
-        if (wantAudioRef.current) {
-          try {
-            await player.setMuted(false);
-            await player.setVolume(1);
-            await player.play();
-            if (!cancelled) {
-              setIsMuted(false);
-              setIsPlaying(true);
-              setIsTransitioning(false);
+      const onVolumeChange = (data: { muted?: boolean; volume: number }) => {
+        if (unmounted || activeFilmIdRef.current !== film.id) return;
+        if (typeof data.muted === 'boolean') {
+          setIsMuted(data.muted || data.volume === 0);
+        } else {
+          setIsMuted(data.volume === 0);
+        }
+      };
+
+      player.on('play', onPlay);
+      player.on('pause', onPause);
+      player.on('timeupdate', onTimeUpdate);
+      player.on('volumechange', onVolumeChange);
+
+      const readyPromise = player
+        .ready()
+        .then(async () => {
+          if (unmounted) return;
+
+          if (index === 0 && activeFilmIdRef.current === film.id) {
+            try {
+              const d = await player.getDuration();
+              if (!unmounted && d > 0) setDuration(d);
+            } catch {
+              // Ignore duration query error
             }
-            return;
-          } catch {
-            // Unmuted playback blocked by browser policy; fall back to muted playback
+            try {
+              await player.setMuted(true);
+              await player.play();
+              if (!unmounted && activeFilmIdRef.current === film.id) {
+                setIsMuted(true);
+                setIsPlaying(true);
+              }
+            } catch {
+              if (!unmounted && activeFilmIdRef.current === film.id) {
+                setIsPlaying(false);
+              }
+            }
           }
-        }
+        })
+        .catch(() => undefined);
 
-        try {
-          await player.setMuted(true);
-          await player.play();
-          if (!cancelled) {
-            setIsMuted(true);
-            setIsPlaying(true);
-            setIsTransitioning(false);
-          }
-        } catch {
-          if (!cancelled) {
-            setIsPlaying(false);
-            setIsTransitioning(false);
-          }
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setIsTransitioning(false);
+      readyPromisesRef.current[film.id] = readyPromise;
+
+      cleanups.push(() => {
+        player.off('play', onPlay);
+        player.off('pause', onPause);
+        player.off('timeupdate', onTimeUpdate);
+        player.off('volumechange', onVolumeChange);
       });
+    });
 
     return () => {
-      cancelled = true;
-      window.clearTimeout(veilSafetyTimer);
-      player.off('play', onPlay);
-      player.off('pause', onPause);
-      player.off('timeupdate', onTimeUpdate);
-      player.off('volumechange', onVolumeChange);
-      playerRef.current = null;
+      unmounted = true;
+      cleanups.forEach((fn) => fn());
+      playersRef.current = {};
+      readyPromisesRef.current = {};
     };
-  }, [activeFilm.id, playSession]);
+  }, []);
 
   const togglePlay = async () => {
-    const player = playerRef.current;
+    const player = playersRef.current[activeFilmIdRef.current];
     if (!player) return;
 
     try {
@@ -212,11 +204,10 @@ export const HeroVideo: React.FC = () => {
   };
 
   const toggleMute = async () => {
-    const player = playerRef.current;
+    const player = playersRef.current[activeFilmIdRef.current];
     if (!player) return;
 
     const nextMuted = !isMuted;
-    wantAudioRef.current = !nextMuted;
     try {
       await player.setMuted(nextMuted);
       if (!nextMuted) {
@@ -231,7 +222,7 @@ export const HeroVideo: React.FC = () => {
   const handleSeek = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const targetTime = Number(e.target.value);
     setCurrentTime(targetTime);
-    const player = playerRef.current;
+    const player = playersRef.current[activeFilmIdRef.current];
     if (!player) return;
 
     try {
@@ -258,54 +249,90 @@ export const HeroVideo: React.FC = () => {
     }
 
     try {
-      await playerRef.current?.requestFullscreen();
+      await playersRef.current[activeFilmIdRef.current]?.requestFullscreen();
     } catch {
       // Fullscreen unavailable
     }
   };
 
   const handleSelectFilm = async (film: FilmItem) => {
-    wantAudioRef.current = true;
+    const seq = ++selectionSeqRef.current;
+    const previousFilmId = activeFilmIdRef.current;
+
+    activeFilmIdRef.current = film.id;
+    setActiveFilmId(film.id);
+    setCurrentTime(0);
 
     sectionRef.current?.scrollIntoView({
       behavior: 'smooth',
       block: 'nearest',
     });
 
-    if (film.id === activeFilm.id && playerRef.current) {
-      setIsTransitioning(true);
-      try {
-        await playerRef.current.setCurrentTime(0);
-        await playerRef.current.setMuted(false);
-        await playerRef.current.setVolume(1);
-        await playerRef.current.play();
-        setCurrentTime(0);
-        setIsMuted(false);
-        setIsPlaying(true);
-      } catch {
-        try {
-          await playerRef.current.setMuted(true);
-          await playerRef.current.play();
-          setIsMuted(true);
-          setIsPlaying(true);
-        } catch {
-          // Ignore playback error
-        }
-      } finally {
-        window.setTimeout(() => setIsTransitioning(false), 260);
+    // Pause the previously active film so audio never overlaps
+    if (previousFilmId && previousFilmId !== film.id) {
+      const prevPlayer = playersRef.current[previousFilmId];
+      if (prevPlayer) {
+        prevPlayer.pause().catch(() => undefined);
       }
-      return;
     }
 
-    setIsTransitioning(true);
-    setCurrentTime(0);
-    setDuration(film.durationSeconds);
-    setActiveFilm(film);
-    setPlaySession((prev) => prev + 1);
+    const nextPlayer = playersRef.current[film.id];
+    if (!nextPlayer) return;
+
+    const ready = readyPromisesRef.current[film.id];
+    if (ready) {
+      await ready;
+    }
+    if (selectionSeqRef.current !== seq) return;
+
+    try {
+      await nextPlayer.setMuted(false);
+      await nextPlayer.setVolume(1);
+      await nextPlayer.play();
+      if (selectionSeqRef.current === seq) {
+        setIsMuted(false);
+        setIsPlaying(true);
+      }
+    } catch {
+      try {
+        await nextPlayer.setMuted(true);
+        await nextPlayer.play();
+        if (selectionSeqRef.current === seq) {
+          setIsMuted(true);
+          setIsPlaying(true);
+        }
+      } catch {
+        if (selectionSeqRef.current === seq) {
+          setIsPlaying(false);
+        }
+      }
+    }
+
+    if (selectionSeqRef.current !== seq) return;
+
+    nextPlayer
+      .getCurrentTime()
+      .then((currentPos) => {
+        if (selectionSeqRef.current === seq && currentPos > 0.5) {
+          return nextPlayer.setCurrentTime(0);
+        }
+      })
+      .catch(() => undefined);
+
+    nextPlayer
+      .getDuration()
+      .then((d) => {
+        if (selectionSeqRef.current === seq) {
+          setDuration(d > 0 ? d : film.durationSeconds);
+        }
+      })
+      .catch(() => {
+        if (selectionSeqRef.current === seq) {
+          setDuration(film.durationSeconds);
+        }
+      });
   };
 
-  const shouldEmbedMuted = playSession === 0 ? 1 : 0;
-  const embedSrc = `https://player.vimeo.com/video/${activeFilm.vimeoId}?h=${activeFilm.hash}&autoplay=1&muted=${shouldEmbedMuted}&loop=1&controls=0&title=0&byline=0&portrait=0&dnt=1&playsinline=1`;
   const progressPercent = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
@@ -330,36 +357,45 @@ export const HeroVideo: React.FC = () => {
           ref={frameRef}
           className="relative w-full aspect-video sm:min-h-[480px] flex items-center justify-center bg-[#060911] rounded-none border-x-0 sm:border-x border-[#38578E]/15 overflow-hidden shadow-2xl group"
         >
-          <iframe
-            key={`${activeFilm.id}-${playSession}`}
-            ref={iframeRef}
-            src={embedSrc}
-            title={activeFilm.accessibleName}
-            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
-            allowFullScreen
-            className="w-full h-full border-0 pointer-events-none scale-[1.01]"
-          />
+          {/* Persistent dual Vimeo iframes — crossfade cleanly with zero reload or black screen */}
+          {FILMS.map((film, index) => {
+            const isActive = film.id === activeFilmId;
+            const embedSrc = `https://player.vimeo.com/video/${film.vimeoId}?h=${film.hash}&autoplay=${index === 0 ? 1 : 0}&muted=1&loop=1&controls=0&title=0&byline=0&portrait=0&dnt=1&playsinline=1`;
+
+            return (
+              <iframe
+                key={film.id}
+                ref={(el) => {
+                  iframeRefs.current[film.id] = el;
+                }}
+                src={embedSrc}
+                title={film.accessibleName}
+                allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+                allowFullScreen
+                className={`absolute inset-0 w-full h-full border-0 pointer-events-none scale-[1.01] transition-opacity duration-300 ${
+                  isActive ? 'opacity-100 z-[2]' : 'opacity-0 z-[1]'
+                }`}
+              />
+            );
+          })}
 
           {/* Interactive Click Surface for Play/Pause */}
           <button
             type="button"
             onClick={togglePlay}
             className="absolute inset-0 z-10 w-full h-full cursor-pointer focus:outline-none"
-            aria-label={isPlaying ? `Pause ${activeFilm.accessibleName}` : `Play ${activeFilm.accessibleName}`}
+            aria-label={
+              isPlaying
+                ? `Pause ${activeFilm.accessibleName}`
+                : `Play ${activeFilm.accessibleName}`
+            }
           />
 
           {/* Subtle Luxury Film Gradient Scrim */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none z-10" />
 
-          {/* Cinematic Curtain Crossfade Overlay */}
-          <div
-            className={`absolute inset-0 z-20 bg-[#060911] pointer-events-none transition-opacity duration-500 ${
-              isTransitioning ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-
           {/* Center See-Through Play Overlay when Paused */}
-          {!isPlaying && !isTransitioning && (
+          {!isPlaying && (
             <button
               type="button"
               onClick={togglePlay}
@@ -461,7 +497,7 @@ export const HeroVideo: React.FC = () => {
             aria-label="Select film to screen"
           >
             {FILMS.map((film) => {
-              const isActive = film.id === activeFilm.id;
+              const isActive = film.id === activeFilmId;
               const thumbFailed = Boolean(failedThumbnails[film.id]);
 
               return (
@@ -477,7 +513,7 @@ export const HeroVideo: React.FC = () => {
                       : 'focus-visible:ring-offset-[#fffefb]'
                   } rounded-none transition-transform duration-200 active:scale-[0.98]`}
                 >
-                  {/* Frameless Thumbnail */}
+                  {/* Frameless Square-Cornered Thumbnail */}
                   <div
                     className={`relative w-full aspect-video rounded-none overflow-hidden bg-[#0E1525] transition-all duration-200 ${
                       isActive
