@@ -56,7 +56,7 @@ export default function App() {
         </section>
 
         {/* 2. LOGO & ESSENCE SECTION */}
-        <section className="w-full max-w-4xl mx-auto px-6 py-16 sm:py-24 text-center flex flex-col items-center">
+        <section className="w-full max-w-4xl mx-auto px-6 pt-12 pb-16 sm:pt-16 sm:pb-24 text-center flex flex-col items-center">
           
           {/* Main Midi Maison Logo in Full Elegance (Hidden on mobile, visible on sm screen and up) */}
           <motion.div
